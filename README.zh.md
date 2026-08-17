@@ -43,14 +43,25 @@ pip install -e .
 citation-validator-lite --answer-file answer.txt --sources-file sources.json
 ```
 
-源文档是一个 JSON 对象，将每个引用编号映射到对应文本：
+**answer.txt：**
+
+```text
+According to [1], Python is a high-level programming language that emphasizes code readability.
+Python was created by Guido van Rossum and first released in [2], and it has become one of the most popular programming languages.
+However, [3] incorrectly states that Python was invented in 1995.
+```
+
+**sources.json：**
 
 ```json
 {
-  "1": "Python is a high-level, interpreted programming language that emphasizes code readability.",
-  "2": "Guido van Rossum created Python and first released it in 1991."
+  "1": "Python is a high-level, interpreted programming language that emphasizes code readability and simplicity.",
+  "2": "Guido van Rossum created Python and first released it in 1991.",
+  "3": "Java was released in 1995 by Sun Microsystems."
 }
 ```
+
+其中引用 `[3]` 与其来源不匹配，因此会被标记为虚假引用。
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
@@ -69,12 +80,19 @@ from citation_validator_lite import validate_citations
 result = validate_citations(answer, sources, threshold=80)
 ```
 
+基于 Click、FuzzyWuzzy + python-Levenshtein 与 Rich 构建；测试使用 pytest。
+
 ## 开发
 
 ```bash
 pip install -e ".[dev]"
 pytest tests/ -v
 ```
+
+## 相关项目
+
+- [dsh-library](https://github.com/PerryLink/dsh-library) —— 本工具已移植进的 DSH 插件
+- [PerryLink](https://github.com/PerryLink) —— PerryLink DSH 插件家族
 
 ## 许可证
 

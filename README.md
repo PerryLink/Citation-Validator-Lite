@@ -43,14 +43,25 @@ pip install -e .
 citation-validator-lite --answer-file answer.txt --sources-file sources.json
 ```
 
-Sources are a JSON object mapping each citation number to its text:
+**answer.txt:**
+
+```text
+According to [1], Python is a high-level programming language that emphasizes code readability.
+Python was created by Guido van Rossum and first released in [2], and it has become one of the most popular programming languages.
+However, [3] incorrectly states that Python was invented in 1995.
+```
+
+**sources.json:**
 
 ```json
 {
-  "1": "Python is a high-level, interpreted programming language that emphasizes code readability.",
-  "2": "Guido van Rossum created Python and first released it in 1991."
+  "1": "Python is a high-level, interpreted programming language that emphasizes code readability and simplicity.",
+  "2": "Guido van Rossum created Python and first released it in 1991.",
+  "3": "Java was released in 1995 by Sun Microsystems."
 }
 ```
+
+Here citation `[3]` does not match its source, so it is flagged as fake.
 
 | Option | Default | Description |
 |--------|---------|-------------|
@@ -69,12 +80,19 @@ from citation_validator_lite import validate_citations
 result = validate_citations(answer, sources, threshold=80)
 ```
 
+Built with Click, FuzzyWuzzy + python-Levenshtein, and Rich; tests use pytest.
+
 ## Development
 
 ```bash
 pip install -e ".[dev]"
 pytest tests/ -v
 ```
+
+## Related
+
+- [dsh-library](https://github.com/PerryLink/dsh-library) — the DSH plugin this tool was ported into
+- [PerryLink](https://github.com/PerryLink) — the PerryLink DSH Plugin Family
 
 ## License
 
