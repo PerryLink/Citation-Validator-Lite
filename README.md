@@ -1,6 +1,7 @@
 <div align="center">
 
 # Citation-Validator-Lite
+[![Gitee](https://img.shields.io/badge/Gitee-mirror-c71d23?logo=gitee)](https://gitee.com/perrylink/citation-validator-lite)
 
 **A lightweight CLI tool that validates the citations in RAG model outputs against their source documents using fuzzy matching.**
 
