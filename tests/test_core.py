@@ -67,3 +67,56 @@ class TestValidateCitations:
         assert result.results[0].is_valid
         assert result.results[1].is_valid
         assert not result.results[2].is_valid
+
+
+class TestSentenceExtraction:
+    def test_citation_after_period_belongs_to_preceding_sentence(self):
+        text = "Python is a language.[1] Java is compiled."
+        context = extract_sentence_with_citation(text, text.index("[1]"))
+
+        assert context == "Python is a language."
+        assert "Java" not in context
+
+    def test_citation_after_period_and_space_belongs_to_preceding_sentence(self):
+        text = "Python is a language. [1] Java is compiled."
+        context = extract_sentence_with_citation(text, text.index("[1]"))
+
+        assert context == "Python is a language."
+        assert "Java" not in context
+
+    def test_citation_inside_sentence_keeps_whole_sentence(self):
+        text = "According to [1], Python is a language."
+        context = extract_sentence_with_citation(text, text.index("[1]"))
+
+        assert context == text
+
+    def test_citation_at_start_of_line_stays_on_that_line(self):
+        text = "First line.\n[1] Next line."
+        context = extract_sentence_with_citation(text, text.index("[1]"))
+
+        assert context == "[1] Next line."
+
+
+class TestCitationAfterPeriodValidation:
+    def test_validation_uses_preceding_sentence(self):
+        answer = "Python is a language.[1] Java is compiled."
+        sources = {"1": "Python is a language."}
+
+        result = validate_citations(answer, sources, threshold=80)
+
+        assert len(result.results) == 1
+        assert result.results[0].is_valid
+        assert result.results[0].context == "Python is a language."
+
+
+def test_examples_match_documented_expectation():
+    import json
+    from pathlib import Path
+
+    examples = Path(__file__).resolve().parents[1] / "examples"
+    answer = (examples / "answer.txt").read_text(encoding="utf-8")
+    sources = json.loads((examples / "sources.json").read_text(encoding="utf-8"))
+
+    result = validate_citations(answer, sources, threshold=80)
+
+    assert [r.is_valid for r in result.results] == [True, True, False]

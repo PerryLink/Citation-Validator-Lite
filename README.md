@@ -57,7 +57,7 @@ However, [3] incorrectly states that Python was invented in 1995.
 ```json
 {
   "1": "Python is a high-level, interpreted programming language that emphasizes code readability and simplicity.",
-  "2": "Guido van Rossum created Python and first released it in 1991.",
+  "2": "Python was created by Guido van Rossum and first released in 1991.",
   "3": "Java was released in 1995 by Sun Microsystems."
 }
 ```

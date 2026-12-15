@@ -34,7 +34,7 @@ def display_results(answer: str, validation_result):
             text.append(citation, style="green")
         else:
             text.append(citation, style="red strike")
-            text.append(" [X] Fake Source", style="red")
+            text.append(" ❌ Fake Source", style="red")
         last_pos = result.end_pos
 
     text.append(answer[last_pos:])

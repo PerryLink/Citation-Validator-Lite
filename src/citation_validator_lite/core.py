@@ -31,24 +31,47 @@ def extract_citations(text: str) -> List[Tuple[str, int, int]]:
 
 
 def extract_sentence_with_citation(text: str, citation_pos: int, window: int = 150) -> str:
-    """提取引用周围的上下文"""
-    sentence_endings = ['.', '!', '?', '\n']
+    """提取引用所在的句子。
+
+    引用标记紧跟句末标点（两者之间允许空格）时，它属于前一句，
+    此时上下文在前一句的句末标点处结束，不会延伸到下一句。
+    """
+    sentence_endings = {'.', '!', '?', '\n'}
+    lower_bound = max(0, citation_pos - window)
+
+    # 引用标记紧跟在上一句的句末标点之后（允许空格/制表符）时，
+    # 把它视为前一句的引用，而不是下一句的开头。
+    probe = citation_pos - 1
+    while probe >= lower_bound and text[probe] in ' \t\r':
+        probe -= 1
+    attached_to_previous = probe >= lower_bound and text[probe] in '.!?'
+
+    if attached_to_previous:
+        end = probe + 1
+        search_from = probe - 1
+        # 跳过连续的句末标点（例如省略号），再向前寻找上一句的边界。
+        while search_from >= lower_bound and text[search_from] in '.!?':
+            search_from -= 1
+        start = lower_bound
+        for i in range(search_from, lower_bound - 1, -1):
+            if text[i] in sentence_endings:
+                start = i + 1
+                break
+        return text[start:end].strip()
 
     start = citation_pos
-    for i in range(citation_pos - 1, max(0, citation_pos - window), -1):
+    for i in range(citation_pos - 1, lower_bound, -1):
         if text[i] in sentence_endings:
             start = i + 1
             break
     else:
-        start = max(0, citation_pos - window)
+        start = lower_bound
 
-    end = citation_pos
+    end = min(len(text), citation_pos + window)
     for i in range(citation_pos, min(len(text), citation_pos + window)):
         if text[i] in sentence_endings:
             end = i + 1
             break
-    else:
-        end = min(len(text), citation_pos + window)
 
     return text[start:end].strip()
 
